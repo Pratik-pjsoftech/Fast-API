@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.responses import HTMLResponse
 
 app = FastAPI()
 
@@ -11,7 +12,7 @@ posts: list[dict] = [
         "date_posted": "october 26,2026",
     },
     {
-        "id": 2,  # <-- Added missing comma here
+        "id": 2,  
         "author": "Sanjay Ghatage",
         "title": "Reactapi is awesome.",
         "content": "This framework is really easy to use and super fast",
@@ -19,11 +20,11 @@ posts: list[dict] = [
     },
 ]
 
-@app.get("/")
+@app.get("/", response_class=HTMLResponse)
 def home():
-    return {"message": "Hello developer"}
+    return f"<h1>{posts[0]['title']}</h1><p>{posts[0]['content']}</p>"
 
 @app.get("/api/posts")
 
 def get_posts():
-    return posts  # <-- Removed curly braces { }
+    return posts
