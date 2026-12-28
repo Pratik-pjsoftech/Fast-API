@@ -1,9 +1,11 @@
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
+from fastapi.responses import PlainTextResponse 
+import json
 
 app = FastAPI()
 
-posts: list[dict] = [
+posts = [
     {
         "id": 1,
         "author": "Pratik Ghatage",
@@ -24,7 +26,14 @@ posts: list[dict] = [
 def home():
     return f"<h1>{posts[0]['title']}</h1><p>{posts[0]['content']}</p>"
 
-@app.get("/api/posts")
-
+@app.get("/posts", response_class=PlainTextResponse)
 def get_posts():
-    return posts
+    lines=[json.dumps(post) for post in posts]
+    return "\n".join(lines)
+
+@app.get("/posts/{post_id}")
+def get_post(post_id: int):
+    for post in posts:
+        if post["id"] == post_id:
+            return {"result": post}
+    return {"error": "Post not found"}
